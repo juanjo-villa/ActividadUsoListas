@@ -6,38 +6,51 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.villa.actividadusolistas.data.model.Producto
+import androidx.compose.foundation.Image
+import androidx.compose.ui.res.painterResource
+import com.villa.actividadusolistas.R
+
 
 
 @Composable
 fun ItemProducto(producto: Producto) {
 
+    val imagen = when (producto.tipo.lowercase()) {
+        "tecnologia" -> R.drawable.tecnologia
+        "ropa" -> R.drawable.ropa
+        "alimentos" -> R.drawable.alimentos
+        else -> R.drawable.hogar
+    }
+
     Card(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(8.dp),
-        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
+            .padding(vertical = 6.dp),
+        elevation = CardDefaults.cardElevation(6.dp)
     ) {
 
-        Column(
+        Row(
             modifier = Modifier.padding(16.dp)
         ) {
 
-            Text(
-                text = "Nombre: ${producto.nombre}",
-                style = MaterialTheme.typography.titleMedium
+            Image(
+                painter = painterResource(id = imagen),
+                contentDescription = "Imagen producto",
+                modifier = Modifier.size(60.dp)
             )
 
-            Spacer(modifier = Modifier.height(4.dp))
+            Spacer(modifier = Modifier.width(12.dp))
 
-            Text(
-                text = "Precio: ${producto.precio}"
-            )
+            Column {
 
-            Spacer(modifier = Modifier.height(4.dp))
+                Text(
+                    text = producto.nombre,
+                    style = MaterialTheme.typography.titleMedium
+                )
 
-            Text(
-                text = "Tipo: ${producto.tipo}"
-            )
+                Text("💲 ${producto.precio}")
+                Text("📦 ${producto.tipo}")
+            }
         }
     }
 }

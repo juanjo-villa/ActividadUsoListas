@@ -23,6 +23,7 @@ class RegistroActivity : ComponentActivity() {
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PantallaRegistro(viewModel: ProductoViewModel) {
 
@@ -30,39 +31,91 @@ fun PantallaRegistro(viewModel: ProductoViewModel) {
     var precio by remember { mutableStateOf("") }
     var tipo by remember { mutableStateOf("") }
 
-    Column(modifier = Modifier.padding(16.dp)) {
+    // 🔽 variables del dropdown
+    var expanded by remember { mutableStateOf(false) }
+    val opciones = listOf("tecnologia", "ropa", "alimentos", "hogar")
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(16.dp)
+    ) {
 
         OutlinedTextField(
             value = nombre,
             onValueChange = { nombre = it },
-            label = { Text("Nombre") }
+            label = { Text("Nombre") },
+            modifier = Modifier.fillMaxWidth()
         )
+
+        Spacer(modifier = Modifier.height(8.dp))
 
         OutlinedTextField(
             value = precio,
             onValueChange = { precio = it },
-            label = { Text("Precio") }
+            label = { Text("Precio") },
+            modifier = Modifier.fillMaxWidth()
         )
 
-        OutlinedTextField(
-            value = tipo,
-            onValueChange = { tipo = it },
-            label = { Text("Tipo") }
-        )
+        Spacer(modifier = Modifier.height(8.dp))
+
+        // 🔥 DROPDOWN (REEMPLAZA EL TEXTFIELD DE TIPO)
+        ExposedDropdownMenuBox(
+            expanded = expanded,
+            onExpandedChange = { expanded = !expanded }
+        ) {
+
+            OutlinedTextField(
+                value = tipo,
+                onValueChange = {},
+                readOnly = true,
+                label = { Text("Tipo") },
+                trailingIcon = {
+                    ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded)
+                },
+                modifier = Modifier
+                    .menuAnchor(
+                        type = MenuAnchorType.PrimaryNotEditable
+                    )
+                    .fillMaxWidth()
+            )
+
+
+
+            ExposedDropdownMenu(
+                expanded = expanded,
+                onDismissRequest = { expanded = false }
+            ) {
+
+                opciones.forEach {
+                    DropdownMenuItem(
+                        text = { Text(it) },
+                        onClick = {
+                            tipo = it
+                            expanded = false
+                        }
+                    )
+                }
+            }
+        }
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        Button(onClick = {
+        Button(
+            onClick = {
 
-            viewModel.agregarProducto(
-                Producto(nombre, precio, tipo)
-            )
+                viewModel.agregarProducto(
+                    Producto(nombre, precio, tipo)
+                )
 
-            nombre = ""
-            precio = ""
-            tipo = ""
+                // limpiar campos
+                nombre = ""
+                precio = ""
+                tipo = ""
 
-        }) {
+            },
+            modifier = Modifier.fillMaxWidth()
+        ) {
             Text("Registrar")
         }
     }
